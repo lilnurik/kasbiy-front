@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Система Профориентации TTPU</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="admin-header-content">
+            <div class="admin-header-left">
+                <h1>Админ-панель</h1>
+                <span class="admin-subtitle">Система Профориентации TTPU</span>
+            </div>
+            <div class="admin-header-right">
+                <button class="btn-logout" onclick="AdminPanel.logout()" title="Выйти из системы">
+                    🚪 Выход
+                </button>
+                <a href="index.html" class="btn-back">← Вернуться к тесту</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="admin-tabs">
+        <button class="admin-tab active" data-section="dashboard">
+            📊 Дашборд
+        </button>
+        <button class="admin-tab" data-section="questions">
+            📝 Вопросы
+        </button>
+        <button class="admin-tab" data-section="faculties">
+            🎓 Факультеты
+        </button>
+        <button class="admin-tab" data-section="weights">
+            ⚖️ Веса
+        </button>
+        <button class="admin-tab" data-section="results">
+            📋 Результаты
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="admin-section active">
+            <div class="section-header">
+                <h2>Обзор и Статистика</h2>
+                <button class="btn-refresh" onclick="AdminPanel.loadDashboard()">🔄 Обновить</button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Всего тестов</div>
+                        <div class="stat-value" id="stat-total-sessions">-</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Завершено</div>
+                        <div class="stat-value" id="stat-completed-sessions">-</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Коэффициент завершения</div>
+                        <div class="stat-value" id="stat-completion-rate">-</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🆕</div>
+                    <div class="stat-content">
+                        <div class="stat-label">За последние 30 дней</div>
+                        <div class="stat-value" id="stat-recent-sessions">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <!-- Top Faculties Chart -->
+                <div class="chart-card">
+                    <h3>Популярные факультеты</h3>
+                    <div id="top-faculties-chart" class="chart-content"></div>
+                </div>
+
+                <!-- Course Distribution -->
+                <div class="chart-card">
+                    <h3>Распределение по курсам</h3>
+                    <div id="course-distribution-chart" class="chart-content"></div>
+                </div>
+
+                <!-- Gender Distribution -->
+                <div class="chart-card">
+                    <h3>Распределение по полу</h3>
+                    <div id="gender-distribution-chart" class="chart-content"></div>
+                </div>
+            </div>
+
+            <!-- Faculty Analysis Table -->
+            <div class="data-card">
+                <h3>Анализ по факультетам</h3>
+                <div class="table-wrapper">
+                    <table id="faculties-analysis-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Факультет</th>
+                                <th>Всего результатов</th>
+                                <th>Средний %</th>
+                                <th>Макс %</th>
+                                <th>Мин %</th>
+                                <th>Top-1 (>50%)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Questions Section -->
+        <section id="questions" class="admin-section">
+            <div class="section-header">
+                <h2>Управление вопросами</h2>
+                <button class="btn-primary" onclick="AdminPanel.showQuestionForm()">+ Добавить вопрос</button>
+            </div>
+
+            <!-- Question Form (Hidden by default) -->
+            <div id="question-form-card" class="form-card hidden">
+                <h3 id="question-form-title">Новый вопрос</h3>
+                <form id="question-form" onsubmit="AdminPanel.saveQuestion(event)">
+                    <input type="hidden" id="question-id">
+
+                    <div class="form-group">
+                        <label for="question-text">Текст вопроса *</label>
+                        <textarea id="question-text" rows="3" required
+                            placeholder="Введите текст вопроса..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="question-active" checked>
+                            <span>Активный вопрос</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Сохранить</button>
+                        <button type="button" class="btn-secondary" onclick="AdminPanel.hideQuestionForm()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Questions Table -->
+            <div class="data-card">
+                <div class="table-controls">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="show-inactive-questions"
+                            onchange="AdminPanel.loadQuestions()">
+                        <span>Показать неактивные</span>
+                    </label>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="questions-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60%">Текст вопроса</th>
+                                <th>Статус</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Faculties Section -->
+        <section id="faculties" class="admin-section">
+            <div class="section-header">
+                <h2>Управление факультетами</h2>
+                <button class="btn-primary" onclick="AdminPanel.showFacultyForm()">+ Добавить факультет</button>
+            </div>
+
+            <!-- Faculty Form -->
+            <div id="faculty-form-card" class="form-card hidden">
+                <h3 id="faculty-form-title">Новый факультет</h3>
+                <form id="faculty-form" onsubmit="AdminPanel.saveFaculty(event)">
+                    <input type="hidden" id="faculty-id">
+
+                    <div class="form-group">
+                        <label for="faculty-name">Название факультета *</label>
+                        <input type="text" id="faculty-name" required
+                            placeholder="Например: Факультет информационных технологий">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="faculty-description">Описание</label>
+                        <textarea id="faculty-description" rows="2"
+                            placeholder="Краткое описание факультета..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="faculty-active" checked>
+                            <span>Активный факультет</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Сохранить</button>
+                        <button type="button" class="btn-secondary" onclick="AdminPanel.hideFacultyForm()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Faculties Table -->
+            <div class="data-card">
+                <div class="table-controls">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="show-inactive-faculties"
+                            onchange="AdminPanel.loadFaculties()">
+                        <span>Показать неактивные</span>
+                    </label>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="faculties-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Описание</th>
+                                <th>Статус</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weights Section -->
+        <section id="weights" class="admin-section">
+            <div class="section-header">
+                <h2>Управление весами</h2>
+                <button class="btn-primary" onclick="AdminPanel.showWeightForm()">+ Добавить вес</button>
+            </div>
+
+            <div class="info-banner">
+                <strong>Веса</strong> определяют, насколько сильно ответ на вопрос влияет на факультет при расчете.
+                <br>
+                <strong>Рекомендации:</strong> 0.5 = слабое влияние, 1.0 = среднее, 2.0 = сильное, 3.0 = очень сильное
+            </div>
+
+            <!-- Weight Form -->
+            <div id="weight-form-card" class="form-card hidden">
+                <h3 id="weight-form-title">Новый вес</h3>
+                <form id="weight-form" onsubmit="AdminPanel.saveWeight(event)">
+                    <input type="hidden" id="weight-id">
+
+                    <div class="form-group">
+                        <label for="weight-question">Вопрос *</label>
+                        <select id="weight-question" required>
+                            <option value="">Выберите вопрос...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight-faculty">Факультет *</label>
+                        <select id="weight-faculty" required>
+                            <option value="">Выберите факультет...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight-value">Значение веса * (0.0 - 3.0)</label>
+                        <input type="number" id="weight-value" step="0.1" min="0" max="3" required
+                            placeholder="1.0">
+                        <small>0.0 = нет влияния, 3.0 = максимальное влияние</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Сохранить</button>
+                        <button type="button" class="btn-secondary" onclick="AdminPanel.hideWeightForm()">Отмена</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Weights Table -->
+            <div class="data-card">
+                <div class="table-controls">
+                    <div class="filter-group">
+                        <label>Фильтр по вопросу:</label>
+                        <select id="filter-weight-question" onchange="AdminPanel.loadWeights()">
+                            <option value="">Все вопросы</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Фильтр по факультету:</label>
+                        <select id="filter-weight-faculty" onchange="AdminPanel.loadWeights()">
+                            <option value="">Все факультеты</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="weights-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Вопрос</th>
+                                <th>Факультет</th>
+                                <th>Вес</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="admin-section">
+            <div class="section-header">
+                <h2>Результаты тестирования</h2>
+                <button class="btn-secondary" onclick="AdminPanel.exportResults()">📥 Экспорт JSON</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="data-card">
+                <h3>Фильтры</h3>
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>Факультет:</label>
+                        <select id="filter-result-faculty" onchange="AdminPanel.loadResults()">
+                            <option value="">Все факультеты</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Минимальный %:</label>
+                        <input type="number" id="filter-min-percentage" min="0" max="100"
+                            placeholder="0" onchange="AdminPanel.loadResults()">
+                    </div>
+                    <div class="filter-group">
+                        <label>Сортировка:</label>
+                        <select id="filter-sort-by" onchange="AdminPanel.loadResults()">
+                            <option value="created_at">По дате</option>
+                            <option value="percentage">По проценту</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="data-card">
+                <div class="table-wrapper">
+                    <table id="results-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ФИО студента</th>
+                                <th>Курс</th>
+                                <th>Пол</th>
+                                <th>Факультет</th>
+                                <th>%</th>
+                                <th>Дата</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="results-pagination">
+                    <button class="btn-secondary" id="prev-page" onclick="AdminPanel.previousPage()" disabled>
+                        ← Назад
+                    </button>
+                    <span id="page-info">Страница 1</span>
+                    <button class="btn-secondary" id="next-page" onclick="AdminPanel.nextPage()">
+                        Вперед →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Session Details -->
+    <div id="session-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Детали сессии</h3>
+                <button class="modal-close" onclick="AdminPanel.closeSessionModal()">×</button>
+            </div>
+            <div class="modal-body" id="session-details"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>Загрузка...</p>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        // AUTH CHECK: Redirect to login if not authenticated
+        if (!API.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <script src="admin.js"></script>
+</body>
+
+</html>

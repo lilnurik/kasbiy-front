@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasbiy Yo'nalishni Tanlash Testi</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Optional: Add a nice font like Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Progress Bar (Sticky Top) -->
+    <div class="tp-progress-container">
+        <div class="tp-progress-fill" id="tp-global-progress"></div>
+    </div>
+
+    <main class="tp-container">
+        <!-- Header -->
+        <header class="tp-header">
+            <div class="tp-header-badge">Career Test</div>
+            <h1>Kasbiy Yo‘nalishni Aniqlash</h1>
+            <p>Kelajak kasbingizni aniqlash uchun 18 ta savolga javob bering.</p>
+        </header>
+
+        <!-- Meta Section - ФИО, Gender, Course -->
+<section id="tp-meta-section" class="tp-fade-in">
+
+    <!-- ФИО -->
+    <div class="tp-question-card" id="tp-name-card">
+      <h3 class="tp-question-text">To'liq F.I.O.</h3>
+      <input
+        type="text"
+        id="tp-full-name"
+        class="tp-text-input"
+        placeholder="Masalan: Ivanov Ivan Ivanovich"
+        onchange="CareerTest.handleMeta('full_name', this.value)"
+      />
+      <p class="tp-input-hint">Ixtiyoriy - natijalarni shaxsiylashtirish uchun</p>
+    </div>
+
+    <!-- Gender -->
+    <div class="tp-question-card" id="tp-gender-card" style="margin-top: 14px;">
+      <h3 class="tp-question-text">Jinsi</h3>
+
+      <div class="tp-simple-radio-group">
+
+        <label class="tp-simple-radio">
+          <input
+            type="radio"
+            name="tp-gender"
+            value="male"
+            onchange="CareerTest.handleMeta('gender', this.value)"
+          >
+          <span>Erkak</span>
+        </label>
+
+        <label class="tp-simple-radio">
+          <input
+            type="radio"
+            name="tp-gender"
+            value="female"
+            onchange="CareerTest.handleMeta('gender', this.value)"
+          >
+          <span>Ayol</span>
+        </label>
+
+        <label class="tp-simple-radio">
+          <input
+            type="radio"
+            name="tp-gender"
+            value="other"
+            onchange="CareerTest.handleMeta('gender', this.value)"
+          >
+          <span>Boshqa</span>
+        </label>
+
+      </div>
+    </div>
+
+
+    <!-- Course -->
+    <div class="tp-question-card" id="tp-course-card" style="margin-top: 14px;">
+      <h3 class="tp-question-text">Kurs</h3>
+
+      <fieldset class="tp-likert-scale">
+        <div class="tp-option-container">
+          <input
+            type="radio"
+            name="tp-course"
+            id="tp-course-1"
+            value="1"
+            class="tp-radio-input"
+            onchange="CareerTest.handleMeta('course', this.value)"
+          />
+          <label for="tp-course-1" class="tp-radio-label">
+            <span class="tp-opt-num">1-kurs</span>
+          </label>
+        </div>
+
+        <div class="tp-option-container">
+          <input
+            type="radio"
+            name="tp-course"
+            id="tp-course-2"
+            value="2"
+            class="tp-radio-input"
+            onchange="CareerTest.handleMeta('course', this.value)"
+          />
+          <label for="tp-course-2" class="tp-radio-label">
+            <span class="tp-opt-num">2-kurs</span>
+          </label>
+        </div>
+
+        <div class="tp-option-container">
+          <input
+            type="radio"
+            name="tp-course"
+            id="tp-course-3"
+            value="3"
+            class="tp-radio-input"
+            onchange="CareerTest.handleMeta('course', this.value)"
+          />
+          <label for="tp-course-3" class="tp-radio-label">
+            <span class="tp-opt-num">3-kurs</span>
+          </label>
+        </div>
+
+        <div class="tp-option-container">
+          <input
+            type="radio"
+            name="tp-course"
+            id="tp-course-4"
+            value="4"
+            class="tp-radio-input"
+            onchange="CareerTest.handleMeta('course', this.value)"
+          />
+          <label for="tp-course-4" class="tp-radio-label">
+            <span class="tp-opt-num">4-kurs</span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+  
+        
+
+        <!-- Quiz Section -->
+        <section id="tp-quiz-section" class="tp-fade-in">
+            <form id="tp-quiz-form">
+                <div id="tp-questions-wrapper">
+                    <!-- Questions injected by JS -->
+                </div>
+
+                <div id="tp-error-message" class="tp-error-card hidden">
+                    <div class="tp-error-icon">⚠️</div>
+                    <div class="tp-error-text">
+                        <strong>Diqqat!</strong>
+                        <span>Barcha savollarga javob belgilash shart. Iltimos, tekshirib chiqing.</span>
+                    </div>
+                </div>
+
+                <div class="tp-form-actions">
+                    <button type="button" class="tp-btn tp-btn-primary" onclick="CareerTest.calculate()">
+                        NATIJANI KO‘RISH
+                    </button>
+                    <button type="button" class="tp-btn tp-btn-text" onclick="CareerTest.reset()">
+                        Qayta Boshlash
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Section (Dashboard Style) -->
+        <section id="tp-results-section" class="hidden">
+            <div class="tp-results-card">
+
+                <h2 style="text-align:center; font-size:1.5rem; margin-bottom:1rem; color:var(--tp-text-title);">Sizning
+                    Natijangiz</h2>
+
+                <div class="tp-dashboard-grid">
+                    <!-- Left: Winner Box -->
+                    <div class="tp-winner-box">
+                        <div class="tp-winner-label">ENG MOS YO‘NALISH</div>
+                        <div class="tp-emoji-container">
+                            <span id="tp-winner-emoji" class="tp-winner-emoji">✨</span>
+                        </div>
+                        <h2 id="tp-winner-title" class="tp-winner-title">Yuklanmoqda...</h2>
+                        <div class="tp-winner-percent" id="tp-winner-percent">0%</div>
+                    </div>
+
+                    <!-- Right: Stats Box -->
+                    <div class="tp-stats-box">
+                        <div class="tp-stats-title">
+                            <span>Top 3 Natijalar</span>
+                            <span>Foiz</span>
+                        </div>
+                        <div id="tp-top3-list" class="tp-top3-list">
+                            <!-- Top 3 items injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-result-actions">
+                    <button type="button" class="tp-btn tp-btn-outline" onclick="CareerTest.copyResults()">
+                        Nusxalash
+                    </button>
+                    <button type="button" class="tp-btn tp-btn-primary" onclick="CareerTest.restart()">
+                        Qayta Boshlash
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="text-align: center; margin-top: 4rem; color: #94a3b8; font-size: 0.8rem;">
+            &copy; 2026 TTPU
+        </footer>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
